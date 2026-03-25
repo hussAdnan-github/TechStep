@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { enrollInRoadmap } from './actions'
 
 export default function EnrollButton({ roadmapId }: { roadmapId: string }) {
+  const router = useRouter()
   const [isPending, setIsPending] = useState(false)
 
   const handleEnroll = async () => {
@@ -11,7 +13,7 @@ export default function EnrollButton({ roadmapId }: { roadmapId: string }) {
     const res = await enrollInRoadmap(roadmapId)
     setIsPending(false)
     if (!res.error) {
-      window.location.reload()
+      router.push(`/student/roadmap?id=${roadmapId}`)
     }
   }
 

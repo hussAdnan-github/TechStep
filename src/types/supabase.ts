@@ -157,7 +157,9 @@ export type Database = {
           created_at: string | null
           description: string | null
           id: string
+          metadata: Json | null
           order_index: number
+          requirements: Json | null
           roadmap_id: string
           title: string
           type: string
@@ -167,7 +169,9 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
+          metadata?: Json | null
           order_index?: number
+          requirements?: Json | null
           roadmap_id: string
           title: string
           type?: string
@@ -177,7 +181,9 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
+          metadata?: Json | null
           order_index?: number
+          requirements?: Json | null
           roadmap_id?: string
           title?: string
           type?: string

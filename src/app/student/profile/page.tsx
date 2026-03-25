@@ -91,7 +91,8 @@ export default async function ProfilePage() {
                 name: profile.name,
                 major: (profile as any).major || '',
                 bio: (profile as any).bio || '',
-                email: email || ''
+                email: email || '',
+                avatar_url: (profile as any).avatar_url || ''
               }} 
             />
           </div>

@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const role = user.user_metadata?.role || "student";
   const userName = user.user_metadata?.full_name || user.email?.split("@")[0] || "مدير";
+  const avatarUrl = user.user_metadata?.avatar_url;
 
   // Enforce admin role
   if (role !== "admin") {
@@ -20,7 +21,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-screen bg-[#060e20]">
-      <Sidebar role="admin" userName={userName} userRole="مدير النظام" />
+      <Sidebar 
+        role="admin" 
+        userName={userName} 
+        userRole="مدير النظام" 
+        avatarUrl={avatarUrl}
+      />
       {children}
     </div>
   );

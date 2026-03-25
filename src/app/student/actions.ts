@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
 
 export async function getStudentDashboardData() {
   const supabase = await createClient()
@@ -68,8 +69,29 @@ export async function getStudentDashboardData() {
     .order('submitted_at', { ascending: false })
     .limit(3)
 
+  // 4. Fetch Leaderboard (Top 5 by XP)
+  const { data: leaderboard } = await supabase
+    .from('users')
+    .select('id, name, xp')
+    .order('xp', { ascending: false })
+    .limit(5)
+
+  // 5. Fetch Badges
+  const { data: allBadges } = await supabase
+    .from('badges')
+    .select('*')
+    .order('created_at', { ascending: true })
+
+  const { data: earnedBadges } = await supabase
+    .from('user_badges')
+    .select('badge_id')
+    .eq('user_id', user.id)
+
+  const earnedBadgeIds = new Set((earnedBadges || []).map(b => b.badge_id))
+
   return {
     profile: profile || { 
+      id: user.id,
       name: user.user_metadata?.full_name || user.email?.split('@')[0], 
       xp: 0,
       avatar_url: user.user_metadata?.avatar_url || null,
@@ -78,7 +100,12 @@ export async function getStudentDashboardData() {
     },
     activeRoadmap,
     progress: progressStats,
-    recentRequests: requests || []
+    recentRequests: requests || [],
+    leaderboard: leaderboard || [],
+    badges: (allBadges || []).map(b => ({
+      ...b,
+      isEarned: earnedBadgeIds.has(b.id)
+    }))
   }
 }
 
@@ -93,7 +120,7 @@ export async function getAvailableRoadmaps() {
   return data
 }
 
-export async function enrollInRoadmap(roadmapId: string) {
+export async function enrollInRoadmap(roadmapId: string) { 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
@@ -182,7 +209,8 @@ export async function getRoadmapData(roadmapId: string) {
 
   return {
     roadmap,
-    nodes
+    nodes,
+    isEnrolled: progress && progress.length > 0
   }
 }
 
@@ -236,10 +264,15 @@ export async function getChallengeData(stepId: string) {
   }
 }
 
-export async function submitChallenge(stepId: string, submissionUrl: string) {
+export async function submitChallenge(stepId: string, submissionUrl?: string, submissionCode?: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
+
+  // Use submissionUrl or format submissionCode as a virtual URL if schema not updated
+  const finalSubmission = submissionUrl || (submissionCode ? `code://${submissionCode}` : '')
+  if (!finalSubmission) return { error: 'يرجى تقديم حل (رابط أو كود)' }
+
 
   // 1. Check if already submitted
   const { data: existing } = await supabase
@@ -260,7 +293,7 @@ export async function submitChallenge(stepId: string, submissionUrl: string) {
     .insert({
       user_id: user.id,
       step_id: stepId,
-      submission_url: submissionUrl,
+      submission_url: finalSubmission,
       status: 'pending'
     })
 
@@ -374,3 +407,142 @@ export async function postStepQuestion(stepId: string, content: string) {
   if (error) return { error: error.message }
   return { success: true }
 }
+
+export async function updateAvatar(formData: FormData) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const file = formData.get('avatar') as File
+  if (!file) return { error: 'No file provided' }
+
+  const fileExt = file.name.split('.').pop()
+  const filePath = `${user.id}/avatar.${fileExt}`
+
+  // 1. Upload to storage (upsert to overwrite old avatar)
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(filePath, file, { 
+      upsert: true,
+      contentType: file.type 
+    })
+
+  if (uploadError) {
+    console.error('Upload error:', uploadError)
+    return { error: uploadError.message }
+  }
+
+  // 2. Get public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('avatars')
+    .getPublicUrl(filePath)
+
+  // 3. Update users table
+  const { error: dbError } = await supabase
+    .from('users')
+    .update({ avatar_url: publicUrl })
+    .eq('id', user.id)
+
+  if (dbError) {
+    console.error('DB error:', dbError)
+    return { error: dbError.message }
+  }
+
+  // 4. Update auth metadata to keep it in sync for total session consistency
+  await supabase.auth.updateUser({
+    data: { avatar_url: publicUrl }
+  })
+
+  revalidatePath('/student')
+  revalidatePath('/student/profile')
+  return { success: true, url: publicUrl }
+}
+
+export async function getAchievementsData() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+
+  // 1. Fetch ALL badges
+  const { data: allBadges, error: badgesError } = await supabase
+    .from('badges')
+    .select('*')
+    .order('created_at', { ascending: true })
+
+  if (badgesError) {
+    console.error('Error fetching badges:', badgesError)
+    return null
+  }
+
+  // 2. Fetch user's earned badges
+  const { data: userBadges } = await supabase
+    .from('user_badges')
+    .select('badge_id')
+    .eq('user_id', user.id)
+
+  const earnedBadgeIds = new Set((userBadges || []).map(ub => ub.badge_id))
+
+  // 3. Fetch user stats (XP)
+  const { data: profile } = await supabase
+    .from('users')
+    .select('xp')
+    .eq('id', user.id)
+    .single()
+
+  return {
+    badges: (allBadges || []).map(badge => ({
+      ...badge,
+      earned: earnedBadgeIds.has(badge.id)
+    })),
+    stats: {
+      xp: profile?.xp || 0,
+      earnedCount: earnedBadgeIds.size,
+      totalCount: allBadges?.length || 0
+    }
+  }
+}
+
+export async function askAITutor(stepId: string, userMessage: string) {
+  const supabase = await createClient()
+  const { data: step } = await supabase
+    .from('steps')
+    .select('*')
+    .eq('id', stepId)
+    .single()
+
+  if (!step) return { error: 'Challenge not found' }
+
+  // Simulate AI Response based on challenge context
+  // In a real production app, you would call OpenAI/Gemini API here.
+  
+  const prompt = `أنت معلم تقني ذكي لمنصة TechStep. 
+  التحدي الحالي: ${step.title}
+  الوصف: ${step.description}
+  المتطلبات: ${JSON.stringify(step.requirements)}
+  سؤال الطالب: ${userMessage}
+  
+  القواعد:
+  1. لا تعطي الحل المباشر أو الكود كاملاً أبداً.
+  2. اشرح المفاهيم بلغة عربية مبسطة وودودة.
+  3. أعطِ تلميحات (Hints) تقود الطالب للحل.
+  4. إذا كان السؤال غير متعلق بالتحدي، اعتذر بلطف ووجهه للتحدي.`
+
+  // Since we are simulating, we'll provide a high-quality response based on common patterns
+  // For the demonstration, we'll return a helpful contextual message.
+  
+  const isAskingForSolution = userMessage.includes('حل') || userMessage.includes('كود') || userMessage.includes('عطني')
+  
+  let response = ""
+  if (isAskingForSolution) {
+    response = `بصفتي معلمك الذكي، لا يمكنني إعطاؤك الحل مباشرة لأن الهدف هو أن تتعلم! ولكن يمكنني مساعدتك في البدء. 
+    بالنسبة لتحدي "${step.title}"، حاول التركيز على المتطلب الأول: "${(step.requirements as string[])?.[0] || 'فهم المبدأ الأساسي'}" . 
+    هل جربت التفكير في كيفية ربط العناصر معاً؟`
+  } else {
+    response = `سؤال رائع! في سياق هذا التحدي، فكرة "${userMessage}" تتعلق بـ ${step.title}. 
+    تذكر أن الهدف هنا هو ${(step.description || '').substring(0, 100)}... 
+    أنصحك بمراجعة المصادر والتركيز على كيفية تنفيذ المتطلبات بدقة. أنا هنا إذا احتجت لتوضيح أي خطوة!`
+  }
+
+  return { response }
+}
+

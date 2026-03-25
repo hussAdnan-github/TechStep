@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getRoadmapData } from "../actions";
 import { notFound } from "next/navigation";
+import EnrollButton from "../EnrollButton";
 
 export const metadata = {
   title: "خارطة الطريق - TechStep",
@@ -17,9 +18,9 @@ export default async function RoadmapPage({ searchParams }: PageProps) {
   if (!roadmapId) return notFound();
 
   const data = await getRoadmapData(roadmapId);
-  if (!data) return notFound();
+  if (!data) return notFound(); 
 
-  const { roadmap, nodes } = data;
+  const { roadmap, nodes, isEnrolled } = data;
   const completedCount = nodes.filter(n => n.uiStatus === 'completed').length;
   const progressPct = nodes.length > 0 ? Math.round((completedCount / nodes.length) * 100) : 0;
 
@@ -40,21 +41,32 @@ export default async function RoadmapPage({ searchParams }: PageProps) {
 
         <div className="p-8">
           {/* Progress overview */}
-          <div className="bg-[#0f1930] rounded-2xl p-6 mb-8 border border-[#40485d]/20 shadow-lg">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff]">تقدمك الكلي</h2>
-                <p className="text-sm text-[#a3aac4] font-['Manrope']">{completedCount} من {nodes.length} خطوات مكتملة</p>
+          {isEnrolled ? (
+            <div className="bg-[#0f1930] rounded-2xl p-6 mb-8 border border-[#40485d]/20 shadow-lg transition-all duration-500">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff]">تقدمك الكلي</h2>
+                  <p className="text-sm text-[#a3aac4] font-['Manrope']">{completedCount} من {nodes.length} خطوات مكتملة</p>
+                </div>
+                <div className="text-left">
+                  <div className="font-['Space_Grotesk'] text-3xl font-bold gradient-text">{progressPct}%</div>
+                  <div className="text-xs text-[#a3aac4] font-['Manrope'] text-left">مكتمل</div>
+                </div>
               </div>
-              <div className="text-left">
-                <div className="font-['Space_Grotesk'] text-3xl font-bold gradient-text">{progressPct}%</div>
-                <div className="text-xs text-[#a3aac4] font-['Manrope'] text-left">مكتمل</div>
+              <div className="progress-track h-3 relative">
+                <div className="progress-bar h-3 transition-all duration-700" style={{ width: `${progressPct}%` }}></div>
               </div>
             </div>
-            <div className="progress-track h-3 relative">
-              <div className="progress-bar h-3 transition-all duration-700" style={{ width: `${progressPct}%` }}></div>
+          ) : (
+            <div className="bg-[#0f1930] rounded-2xl p-8 mb-8 border border-[#69daff]/30 shadow-lg text-center relative overflow-hidden group">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#69daff] to-[#a68cff]"></div>
+              <h2 className="font-['Space_Grotesk'] text-xl font-bold text-[#dee5ff] mb-2">أنت لم تنضم لهذا المسار بعد</h2>
+              <p className="text-sm text-[#a3aac4] font-['Manrope'] mb-6 max-w-md mx-auto">سجل الآن لتبدأ رحلتك التعليمية وتفتح التحديات المتاحة في هذا المسار.</p>
+              <div className="max-w-xs mx-auto">
+                <EnrollButton roadmapId={roadmap.id} />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Roadmap Tree */}
           <div className="relative max-w-4xl mx-auto py-10">
@@ -66,7 +78,7 @@ export default async function RoadmapPage({ searchParams }: PageProps) {
                 <div key={node.id} className={`flex flex-col md:flex-row items-center gap-8 ${index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"} relative`}>
                   {/* Content card */}
                   <div className={`flex-1 w-full md:max-w-md ${index % 2 === 0 ? "md:text-left" : "md:text-right"}`}>
-                    <Link href={node.uiStatus !== "locked" ? `/student/challenge?id=${node.id}` : "#"} className={node.uiStatus === "locked" ? "pointer-events-none" : ""}>
+                    <Link href={isEnrolled && node.uiStatus !== "locked" ? `/student/challenge?id=${node.id}` : "#"} className={!isEnrolled || node.uiStatus === "locked" ? "pointer-events-none" : ""}>
                       <div className={`p-6 rounded-2xl border transition-all duration-300 ${
                         node.uiStatus === "active" 
                           ? "bg-[#141f38] border-[#69daff]/50 shadow-[0_0_30px_rgba(105,218,255,0.15)] scale-[1.02] hover:border-[#69daff]" 
@@ -82,7 +94,7 @@ export default async function RoadmapPage({ searchParams }: PageProps) {
                         </div>
                         <h3 className="font-['Space_Grotesk'] text-xl font-bold text-[#dee5ff] mb-2">{node.title}</h3>
                         <p className="text-sm text-[#a3aac4] font-['Manrope'] mb-4 line-clamp-2 h-10">{node.description}</p>
-                        <div className={`flex items-center gap-2 text-xs font-['Inter'] ${node.uiStatus === "locked" ? "text-[#40485d]" : "text-[#69daff]"}`}>
+                        <div className={`flex items-center gap-2 text-xs font-['Inter'] ${node.uiStatus === "locked" || !isEnrolled ? "text-[#40485d]" : "text-[#69daff]"}`}>
                           <span className="material-icons-round text-sm">stars</span>
                           <span>{node.xp_reward} XP مكافأة</span>
                         </div>

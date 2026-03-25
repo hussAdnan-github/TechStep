@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { deleteStep } from './actions'
 import { useToast } from '@/components/ui/Toast'
 
@@ -97,6 +98,14 @@ export default function StepsList({ steps }: { steps: any[] }) {
 
             {/* Actions */}
             <div className="flex items-center gap-2">
+              <Link href={`/admin/content?id=${step.id}`}>
+                <button 
+                  className="p-2 rounded-xl hover:bg-[#192540] transition-colors text-[#69daff]"
+                  title="تعديل"
+                >
+                  <span className="material-icons-round text-lg">edit</span>
+                </button>
+              </Link>
               <button 
                 onClick={() => handleDelete(step.id)}
                 disabled={isPending}

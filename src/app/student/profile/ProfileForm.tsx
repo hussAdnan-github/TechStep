@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { updateProfile } from '../actions'
+import { useState, useRef } from 'react'
+import { updateProfile, updateAvatar } from '../actions'
 import { useToast } from '@/components/ui/Toast'
 
 interface ProfileFormProps {
@@ -10,6 +10,7 @@ interface ProfileFormProps {
     major: string
     bio: string
     email: string
+    avatar_url: string
   }
 }
 
@@ -19,8 +20,30 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
     major: initialData.major,
     bio: initialData.bio
   })
+  const [avatarUrl, setAvatarUrl ] = useState(initialData.avatar_url)
   const [isPending, setIsPending] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const { showToast } = useToast()
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploading(true)
+    const formData = new FormData()
+    formData.append('avatar', file)
+
+    const result = await updateAvatar(formData)
+    
+    if (result.success && result.url) {
+      setAvatarUrl(result.url)
+      showToast('تم تحديث الصورة الشخصية!', 'success')
+    } else {
+      showToast(result.error || 'فشل رفع الصورة', 'error')
+    }
+    setIsUploading(false)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,9 +60,51 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="space-y-6">
+      {/* Avatar Section */}
       <div className="bg-[#0f1930] rounded-2xl p-6 border border-[#40485d]/20 shadow-lg">
-        <h3 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff] mb-6">المعلومات الشخصية</h3>
+        <h3 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff] mb-6">الصورة الشخصية</h3>
+        <div className="flex items-center gap-6">
+          <div className="relative group">
+            <div className="w-24 h-24 rounded-2xl bg-[#141f38] border-2 border-dashed border-[#40485d] flex items-center justify-center overflow-hidden relative">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <span className="material-icons-round text-3xl text-[#40485d]">person</span>
+              )}
+              {isUploading && (
+                <div className="absolute inset-0 bg-[#060e20]/60 flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-[#69daff]/30 border-t-[#69daff] rounded-full animate-spin"></div>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex-1">
+            <p className="text-sm text-[#dee5ff] font-bold mb-1 font-['Inter']">صورتك الشخصية</p>
+            <p className="text-xs text-[#a3aac4] mb-4 font-['Manrope']">تساعدك الصورة على أن يعرفك زملائك والمدربون.</p>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              onChange={handleAvatarChange} 
+              accept="image/*" 
+              className="hidden" 
+            />
+            <button 
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="px-4 py-2 bg-[#192540] hover:bg-[#202d4d] text-[#69daff] text-xs font-bold rounded-xl border border-[#69daff]/20 transition-all flex items-center gap-2"
+            >
+              <span className="material-icons-round text-sm">upload_file</span>
+              {isUploading ? 'جاري الرفع...' : 'تغيير الصورة'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="bg-[#0f1930] rounded-2xl p-6 border border-[#40485d]/20 shadow-lg">
+          <h3 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff] mb-6">المعلومات الشخصية</h3>
         
         <div className="grid md:grid-cols-2 gap-4">
           <div>
@@ -98,7 +163,8 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
             )}
           </button>
         </div>
-      </div>
-    </form>
+        </div>
+      </form>
+    </div>
   )
 }

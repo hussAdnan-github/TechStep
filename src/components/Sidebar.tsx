@@ -13,6 +13,7 @@ interface SidebarProps {
   role?: "student" | "admin";
   userName?: string;
   userRole?: string;
+  avatarUrl?: string;
 }
 
 const studentNav: NavItem[] = [
@@ -27,10 +28,16 @@ const adminNav: NavItem[] = [
   { icon: "alt_route", label: "إدارة المسارات", href: "/admin/roadmaps" },
   { icon: "terminal", label: "إدارة المحتوى", href: "/admin/content" },
   { icon: "description", label: "طلبات الطلاب", href: "/admin/requests" },
+  { icon: "workspace_premium", label: "إدارة الأوسمة", href: "/admin/badges" },
   { icon: "settings", label: "الإعدادات", href: "/admin/settings" },
 ];
 
-export default function Sidebar({ role = "student", userName = "أحمد محمد", userRole = "طالب هندسة برمجيات" }: SidebarProps) {
+export default function Sidebar({ 
+  role = "student", 
+  userName = "أحمد محمد", 
+  userRole = "طالب هندسة برمجيات",
+  avatarUrl
+}: SidebarProps) {
   const pathname = usePathname();
   const navItems = role === "admin" ? adminNav : studentNav;
 
@@ -61,10 +68,14 @@ export default function Sidebar({ role = "student", userName = "أحمد محم�
       {/* User profile */}
       <div className="border-t border-[#40485d]/30 pt-4 mt-4">
         <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#69daff] to-[#00cffc] flex items-center justify-center flex-shrink-0">
-            <span className="text-[#004a5d] font-bold text-sm font-['Space_Grotesk']">
-              {userName.charAt(0)}
-            </span>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#69daff] to-[#00cffc] flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={userName} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-[#004a5d] font-bold text-sm font-['Space_Grotesk']">
+                {userName.charAt(0)}
+              </span>
+            )}
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-[#dee5ff] truncate font-['Inter']">{userName}</div>
