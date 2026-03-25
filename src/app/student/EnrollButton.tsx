@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { enrollInRoadmap } from './actions'
+import { Button } from '@/components/ui/Button'
+import { Plus } from 'lucide-react'
 
 export default function EnrollButton({ roadmapId }: { roadmapId: string }) {
   const router = useRouter()
@@ -18,13 +20,14 @@ export default function EnrollButton({ roadmapId }: { roadmapId: string }) {
   }
 
   return (
-    <button 
+    <Button 
       onClick={handleEnroll} 
-      disabled={isPending}
-      className="btn-primary w-full mt-4 flex items-center justify-center gap-2 disabled:opacity-50"
+      isLoading={isPending}
+      loadingText="جاري الانضمام..."
+      className="w-full mt-4"
     >
-      <span className="material-icons-round text-lg">{isPending ? 'sync' : 'add'}</span>
-      {isPending ? 'جاري الانضمام...' : 'ابدأ المسار الآن'}
-    </button>
+      <Plus className="w-4 h-4" />
+      ابدأ المسار الآن
+    </Button>
   )
 }

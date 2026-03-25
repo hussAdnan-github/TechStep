@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { FadeIn, SlideUp, StaggerContainer, StaggerItem, MotionDiv } from "@/components/ui/FramerMotion";
 import { createClient } from "@/utils/supabase/server";
 
 export const metadata = {
@@ -79,18 +81,18 @@ export default async function LandingPage() {
           <div className="flex items-center gap-3">
             {user ? (
               <Link href={dashboardLink}>
-                <button className="btn-primary text-sm px-4 py-2 flex items-center gap-2">
+                <Button className="text-sm px-4 py-2 flex items-center gap-2">
                   لوحة التحكم
                   <span className="material-icons-round text-sm">dashboard</span>
-                </button>
+                </Button>
               </Link>
             ) : (
               <>
                 <Link href="/login">
-                  <button className="btn-secondary text-sm px-4 py-2">تسجيل الدخول</button>
+                  <Button variant="secondary" className="text-sm px-4 py-2">تسجيل الدخول</Button>
                 </Link>
                 <Link href="/signup">
-                  <button className="btn-primary text-sm px-4 py-2">ابدأ مجاناً</button>
+                  <Button className="text-sm px-4 py-2">ابدأ مجاناً</Button>
                 </Link>
               </>
             )}
@@ -107,7 +109,7 @@ export default async function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Text */}
-            <div>
+            <SlideUp>
               <div className="chip inline-flex items-center gap-2 mb-6">
                 <span className="w-2 h-2 rounded-full bg-[#69daff] animate-pulse"></span>
                 منصة تعليمية تقنية متكاملة
@@ -121,15 +123,15 @@ export default async function LandingPage() {
               </p>
               <div className="flex items-center gap-4 flex-wrap">
                 <Link href="/student">
-                  <button className="btn-primary text-base px-8 py-3 flex items-center gap-2">
+                  <Button className="text-base px-8 py-3 flex items-center gap-2">
                     ابدأ رحلتك الآن
                     <span className="material-icons-round">arrow_back</span>
-                  </button>
+                  </Button>
                 </Link>
-                <button className="btn-secondary text-base px-8 py-3 flex items-center gap-2">
+                <Button variant="secondary" className="text-base px-8 py-3 flex items-center gap-2">
                   <span className="material-icons-round">play_circle</span>
                   شاهد كيف تعمل
-                </button>
+                </Button>
               </div>
               {/* Social proof */}
               <div className="flex items-center gap-6 mt-10 pt-8 border-t border-[#40485d]/20">
@@ -148,73 +150,81 @@ export default async function LandingPage() {
                   <div className="text-xs text-[#a3aac4] font-['Manrope']">معدل التوظيف</div>
                 </div>
               </div>
-            </div>
+            </SlideUp>
 
             {/* Roadmap Visualization (decorative) */}
-            <div className="relative">
-              <div className="relative bg-[#0f1930] rounded-3xl p-8 shadow-[0_0_60px_rgba(105,218,255,0.08)]">
-                {/* Roadmap nodes visual */}
-                <div className="space-y-4">
-                  {[
-                    { label: "إتقان الواجهات الأمامية", subtitle: "عقدة 01: الهندسة الأساسية", status: "completed" },
-                    { label: "منطق الواجهات الخلفية", subtitle: "عقدة 02: الأنظمة القابلة للتوسع", status: "active" },
-                    { label: "هندسة قواعد البيانات", subtitle: "عقدة 03: الاستمرارية والأداء", status: "locked" },
-                    { label: "نشر السحابة والـ DevOps", subtitle: "عقدة 04: البنية التحتية", status: "locked" },
-                  ].map((node, i) => (
-                    <div key={i} className="flex items-center gap-4">
-                      {/* Connector line (for all except first) */}
-                      <div className="flex flex-col items-center">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 font-['Space_Grotesk'] font-bold transition-all ${
-                          node.status === "completed"
-                            ? "bg-gradient-to-br from-[#69daff] to-[#00cffc] text-[#004a5d] shadow-[0_0_16px_rgba(105,218,255,0.4)]"
-                            : node.status === "active"
-                            ? "bg-[#141f38] border-2 border-[#69daff] text-[#69daff] shadow-[0_0_12px_rgba(105,218,255,0.3)]"
-                            : "bg-[#091328] border border-[#40485d]/40 text-[#6d758c]"
-                        }`}>
-                          {node.status === "completed" ? (
-                            <span className="material-icons-round text-xl">check</span>
-                          ) : node.status === "active" ? (
-                            <span className="material-icons-round text-xl">play_arrow</span>
-                          ) : (
-                            <span className="material-icons-round text-xl">lock</span>
+            <FadeIn delay={0.2}>
+              <div className="relative">
+                <div className="relative bg-[#0f1930] rounded-3xl p-8 shadow-[0_0_60px_rgba(105,218,255,0.08)]">
+                  {/* Roadmap nodes visual */}
+                  <div className="space-y-4">
+                    {[
+                      { label: "إتقان الواجهات الأمامية", subtitle: "عقدة 01: الهندسة الأساسية", status: "completed" },
+                      { label: "منطق الواجهات الخلفية", subtitle: "عقدة 02: الأنظمة القابلة للتوسع", status: "active" },
+                      { label: "هندسة قواعد البيانات", subtitle: "عقدة 03: الاستمرارية والأداء", status: "locked" },
+                      { label: "نشر السحابة والـ DevOps", subtitle: "عقدة 04: البنية التحتية", status: "locked" },
+                    ].map((node, i) => (
+                      <div key={i} className="flex items-center gap-4">
+                        {/* Connector line (for all except first) */}
+                        <div className="flex flex-col items-center">
+                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 font-['Space_Grotesk'] font-bold transition-all ${
+                            node.status === "completed"
+                              ? "bg-gradient-to-br from-[#69daff] to-[#00cffc] text-[#004a5d] shadow-[0_0_16px_rgba(105,218,255,0.4)]"
+                              : node.status === "active"
+                              ? "bg-[#141f38] border-2 border-[#69daff] text-[#69daff] shadow-[0_0_12px_rgba(105,218,255,0.3)]"
+                              : "bg-[#091328] border border-[#40485d]/40 text-[#6d758c]"
+                          }`}>
+                            {node.status === "completed" ? (
+                              <span className="material-icons-round text-xl">check</span>
+                            ) : node.status === "active" ? (
+                              <span className="material-icons-round text-xl">play_arrow</span>
+                            ) : (
+                              <span className="material-icons-round text-xl">lock</span>
+                            )}
+                          </div>
+                          {i < 3 && (
+                            <div className={`w-0.5 h-4 mt-1 ${node.status === "completed" ? "bg-[#69daff]/50" : "bg-[#40485d]/30"}`}></div>
                           )}
                         </div>
-                        {i < 3 && (
-                          <div className={`w-0.5 h-4 mt-1 ${node.status === "completed" ? "bg-[#69daff]/50" : "bg-[#40485d]/30"}`}></div>
+                        <div className={`flex-1 p-3 rounded-xl ${node.status === "active" ? "bg-[#141f38]" : ""}`}>
+                          <div className={`text-sm font-['Inter'] font-semibold ${node.status === "locked" ? "text-[#6d758c]" : "text-[#dee5ff]"}`}>{node.label}</div>
+                          <div className="text-xs text-[#a3aac4] font-['Manrope'] mt-0.5">{node.subtitle}</div>
+                        </div>
+                        {node.status === "active" && (
+                          <span className="chip text-[#69daff] bg-[#69daff]/10 text-xs flex-shrink-0">جارٍ الآن</span>
                         )}
                       </div>
-                      <div className={`flex-1 p-3 rounded-xl ${node.status === "active" ? "bg-[#141f38]" : ""}`}>
-                        <div className={`text-sm font-['Inter'] font-semibold ${node.status === "locked" ? "text-[#6d758c]" : "text-[#dee5ff]"}`}>{node.label}</div>
-                        <div className="text-xs text-[#a3aac4] font-['Manrope'] mt-0.5">{node.subtitle}</div>
-                      </div>
-                      {node.status === "active" && (
-                        <span className="chip text-[#69daff] bg-[#69daff]/10 text-xs flex-shrink-0">جارٍ الآن</span>
-                      )}
+                    ))}
+                  </div>
+                  {/* XP bar at bottom */}
+                  <div className="mt-6 pt-5 border-t border-[#40485d]/20">
+                    <div className="flex justify-between text-xs mb-2 font-['Manrope']">
+                      <span className="text-[#a3aac4]">مستوى الخبرة</span>
+                      <span className="text-[#69daff]">1,850 / 3,000 XP</span>
                     </div>
-                  ))}
-                </div>
-                {/* XP bar at bottom */}
-                <div className="mt-6 pt-5 border-t border-[#40485d]/20">
-                  <div className="flex justify-between text-xs mb-2 font-['Manrope']">
-                    <span className="text-[#a3aac4]">مستوى الخبرة</span>
-                    <span className="text-[#69daff]">1,850 / 3,000 XP</span>
-                  </div>
-                  <div className="progress-track h-2">
-                    <div className="progress-bar h-2" style={{ width: "62%" }}></div>
+                    <div className="progress-track h-2">
+                      <div className="progress-bar h-2" style={{ width: "62%" }}></div>
+                    </div>
                   </div>
                 </div>
+                {/* Floating badge */}
+                <MotionDiv 
+                  initial={{ scale: 0, rotate: -20 }}
+                  whileInView={{ scale: 1, rotate: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ type: "spring", damping: 12, delay: 0.5 }}
+                  className="absolute -top-4 -left-4 bg-[#192540] border border-[#40485d]/30 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] flex items-center justify-center">
+                    <span className="material-icons-round text-white text-lg">military_tech</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-['Space_Grotesk'] font-bold text-[#dee5ff]">وسام جديد!</div>
+                    <div className="text-xs text-[#a3aac4] font-['Manrope']">محارب الواجهات</div>
+                  </div>
+                </MotionDiv>
               </div>
-              {/* Floating badge */}
-              <div className="absolute -top-4 -left-4 bg-[#192540] border border-[#40485d]/30 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] flex items-center justify-center">
-                  <span className="material-icons-round text-white text-lg">military_tech</span>
-                </div>
-                <div>
-                  <div className="text-sm font-['Space_Grotesk'] font-bold text-[#dee5ff]">وسام جديد!</div>
-                  <div className="text-xs text-[#a3aac4] font-['Manrope']">محارب الواجهات</div>
-                </div>
-              </div>
-            </div>
+            </FadeIn>
           </div>
         </div>
       </section>
@@ -222,57 +232,57 @@ export default async function LandingPage() {
       {/* Features Section */}
       <section className="py-24 px-6 bg-[#091328]">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+          <SlideUp className="text-center mb-16">
             <div className="chip inline-block mb-4">لماذا TechStep؟</div>
             <h2 className="font-['Space_Grotesk'] text-4xl font-bold text-[#dee5ff] mb-4">صُممت من أجل الإنجاز</h2>
             <p className="text-[#a3aac4] font-['Inter'] max-w-xl mx-auto">
               التعليم التقليدي ثابت. منصتنا حركية، تتطور مع سوق التقنية لضمان تعلمك لما يهم حقاً.
             </p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          </SlideUp>
+          <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature) => (
-              <div key={feature.title} className="group bg-[#0f1930] rounded-2xl p-6 hover:bg-[#141f38] transition-all hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(105,218,255,0.08)]">
+              <StaggerItem key={feature.title} className="group bg-[#0f1930] rounded-2xl p-6 hover:bg-[#141f38] transition-all hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(105,218,255,0.08)]">
                 <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5`}>
                   <span className="material-icons-round text-2xl text-white">{feature.icon}</span>
                 </div>
                 <h3 className="font-['Space_Grotesk'] text-lg font-semibold text-[#dee5ff] mb-3">{feature.title}</h3>
                 <p className="text-sm text-[#a3aac4] font-['Inter'] leading-relaxed">{feature.desc}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* Stats Banner */}
       <section className="py-16 px-6 border-y border-[#40485d]/20">
         <div className="max-w-5xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
               { value: "15,000+", label: "طالب مسجّل", icon: "group" },
               { value: "8", label: "مسار متخصص", icon: "route" },
               { value: "500+", label: "تحدي برمجي", icon: "code" },
               { value: "92%", label: "معدل التوظيف", icon: "work" },
             ].map((stat) => (
-              <div key={stat.label}>
+              <StaggerItem key={stat.label}>
                 <div className="font-['Space_Grotesk'] text-4xl font-bold gradient-text mb-2">{stat.value}</div>
                 <div className="text-sm text-[#a3aac4] font-['Manrope']">{stat.label}</div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* Testimonials */}
       <section className="py-24 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+          <SlideUp className="text-center mb-16">
             <div className="chip inline-block mb-4">شهادات الطلاب</div>
             <h2 className="font-['Space_Grotesk'] text-4xl font-bold text-[#dee5ff] mb-4">قصص نجاح الطلاب</h2>
             <p className="text-[#a3aac4] font-['Inter']">من النظرية في الفصل الدراسي إلى واقع وادي السيليكون.</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          </SlideUp>
+          <StaggerContainer className="grid md:grid-cols-3 gap-6">
             {testimonials.map((t, i) => (
-              <div key={i} className="bg-[#0f1930] rounded-2xl p-6 flex flex-col">
+              <StaggerItem key={i} className="bg-[#0f1930] rounded-2xl p-6 flex flex-col">
                 {/* Stars */}
                 <div className="flex items-center gap-1 mb-4">
                   {[1,2,3,4,5].map((s) => (
@@ -291,18 +301,23 @@ export default async function LandingPage() {
                     <div className="text-xs text-[#a3aac4] font-['Manrope']">{t.role}</div>
                   </div>
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* CTA Section */}
       <section className="py-24 px-6 bg-[#091328]">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#69daff] to-[#00cffc] flex items-center justify-center mx-auto mb-8 shadow-[0_0_40px_rgba(105,218,255,0.3)]">
+        <FadeIn className="max-w-3xl mx-auto text-center">
+          <MotionDiv 
+            initial={{ scale: 0 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true }}
+            className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#69daff] to-[#00cffc] flex items-center justify-center mx-auto mb-8 shadow-[0_0_40px_rgba(105,218,255,0.3)]"
+          >
             <span className="material-icons-round text-4xl text-[#004a5d]">rocket_launch</span>
-          </div>
+          </MotionDiv>
           <h2 className="font-['Space_Grotesk'] text-4xl font-bold text-[#dee5ff] mb-4">
             هل أنت مستعد لبناء مخططك المهني؟
           </h2>
@@ -311,17 +326,17 @@ export default async function LandingPage() {
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap mb-8">
             <Link href="/student">
-              <button className="btn-primary text-base px-10 py-3 flex items-center gap-2">
+              <Button className="text-base px-10 py-3 flex items-center gap-2">
                 ابدأ رحلتك الآن مجاناً
                 <span className="material-icons-round">arrow_back</span>
-              </button>
+              </Button>
             </Link>
-            <button className="btn-secondary text-base px-10 py-3">اعرف المزيد</button>
+            <Button variant="secondary" className="text-base px-10 py-3">اعرف المزيد</Button>
           </div>
           <p className="text-xs text-[#6d758c] font-['Manrope']">
             بناء الجسر بين التعليم والتنفيذ للجيل القادم من المهندسين.
           </p>
-        </div>
+        </FadeIn>
       </section>
 
       {/* Footer */}
