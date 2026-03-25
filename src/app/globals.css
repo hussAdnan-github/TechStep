@@ -1,26 +1,250 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-space-grotesk: 'Space Grotesk', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-manrope: 'Manrope', sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #060e20;
+  color: #dee5ff;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  direction: rtl;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #091328;
+}
+::-webkit-scrollbar-thumb {
+  background: #40485d;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #69daff;
+}
+
+/* Glass morphism utility */
+.glass {
+  background: rgba(31, 43, 73, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+  background: rgba(25, 37, 64, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #69daff, #00cffc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-purple {
+  background: linear-gradient(135deg, #a68cff, #7c4dff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Primary gradient button */
+.btn-primary {
+  background: linear-gradient(135deg, #69daff, #00cffc);
+  color: #004a5d;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.5rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(105, 218, 255, 0.3);
+}
+
+/* Secondary button */
+.btn-secondary {
+  background: #192540;
+  color: #69daff;
+  font-weight: 500;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.5rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn-secondary:hover {
+  background: #1f2b49;
+}
+
+/* Card styles */
+.card {
+  background: #0f1930;
+  border-radius: 1rem;
+}
+
+.card-elevated {
+  background: #141f38;
+  border-radius: 1rem;
+}
+
+/* Node styles for roadmap */
+.node-active {
+  background: linear-gradient(135deg, #69daff, #00cffc);
+  color: #004a5d;
+  box-shadow: 0 0 16px rgba(105, 218, 255, 0.4);
+}
+
+.node-completed {
+  background: #192540;
+  border: 2px solid #69daff;
+  color: #69daff;
+}
+
+.node-locked {
+  background: #091328;
+  border: 2px solid #40485d;
+  color: #6d758c;
+}
+
+/* Tree graph lines */
+.tree-line {
+  stroke: rgba(109, 117, 140, 0.4);
+  stroke-width: 1;
+}
+
+.tree-line-active {
+  stroke: #69daff;
+  filter: drop-shadow(0 0 4px rgba(105, 218, 255, 0.5));
+}
+
+/* Chip / Badge */
+.chip {
+  background: #3c494f;
+  color: #c5d2da;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 500;
+}
+
+/* Ghost border */
+.ghost-border {
+  border: 1px solid rgba(64, 72, 93, 0.15);
+}
+
+/* Glow effect */
+.glow-primary {
+  box-shadow: 0 0 8px 2px rgba(105, 218, 255, 0.4);
+}
+
+/* Input field */
+.input-field {
+  background: #000000;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  color: #dee5ff;
+  padding: 0.75rem 1rem;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s ease;
+  outline: none;
+  width: 100%;
+}
+
+.input-field:focus {
+  background: #0f1930;
+  border-color: rgba(105, 218, 255, 0.3);
+}
+
+.input-field::placeholder {
+  color: #6d758c;
+}
+
+/* Sidebar nav */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  color: #a3aac4;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+.nav-item:hover {
+  background: #0f1930;
+  color: #dee5ff;
+}
+
+.nav-item.active {
+  background: rgba(105, 218, 255, 0.1);
+  color: #69daff;
+}
+
+/* Progress bar */
+.progress-track {
+  background: #192540;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, #69daff, #00cffc);
+  border-radius: 9999px;
+  box-shadow: 0 0 8px rgba(105, 218, 255, 0.4);
+  transition: width 0.5s ease;
+}
+
+/* Badge / achievement */
+.badge-locked {
+  filter: grayscale(100%);
+  opacity: 0.5;
+}
+
+/* Stats card */
+.stat-card {
+  background: #0f1930;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+/* Tab active */
+.tab-active {
+  border-bottom: 2px solid #69daff;
+  color: #69daff;
+}
+
+/* RTL Support */
+[dir="rtl"] {
+  text-align: right;
 }
